@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RAI FF - Custom Esports Tournament • Live</title>
+  <style>
+    :root {
+      --bg-dark: #0a0b10;
+      --card-bg: #141622;
+      --card-border: #262a3d;
+      --pink: #ff2a85;
+      --pink-glow: rgba(255, 42, 133, 0.35);
+      --cyan: #00f0ff;
+      --green: #00e676;
+      --gold: #ffca28;
+      --red: #ff1744;
+      --text-main: #ffffff;
+      --text-muted: #9aa0b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; }
+    body { background: var(--bg-dark); color: var(--text-main); padding-bottom: 85px; min-height: 100vh; }
+    .hidden { display: none !important; }
+    header {
+      background: linear-gradient(135deg, #161822, #221026);
+      border-bottom: 1.5px solid var(--pink);
+      padding: 12px 15px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 15px var(--pink-glow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 18px; font-weight: 800; color: #fff; }
+    .brand span { font-size: 11px; color: var(--green); display: block; font-weight: 600; }
+    .owner-badge-btn {
+      background: linear-gradient(90deg, #ffca28, #ff9100);
+      color: #000; border: none; padding: 7px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .container { padding: 14px; max-width: 500px; margin: 0 auto; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
+    input, select {
+      width: 100%; background: #0d0f17; border: 1px solid #2e3344; color: #fff;
+      padding: 11px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; user-select: text;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--pink); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px;
+      font-weight: 700; cursor: pointer; text-align: center; display: inline-block; text-decoration: none;
+    }
+    .btn-pink { background: linear-gradient(90deg, #ff2a85, #ff5e62); color: #fff; box-shadow: 0 4px 12px var(--pink-glow); }
+    .btn-green { background: #00c853; color: #000; }
+    .btn-cyan { background: var(--cyan); color: #000; }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-dark { background: #232734; color: #fff; border: 1px solid #383e52; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; border-radius: 8px; }
+    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .wallet-box { background: #181b26; border: 1px solid #2c3042; border-radius: 12px; padding: 12px; text-align: center; }
+    .wallet-box small { color: var(--text-muted); font-size: 11px; display: block; }
+    .wallet-box strong { font-size: 20px; display: block; margin: 4px 0; }
+    .match-badge { background: var(--pink); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .match-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; background: #0d0f17; padding: 10px; border-radius: 10px; text-align: center; }
+    .room-box { background: rgba(0, 230, 118, 0.1); border: 1px dashed var(--green); padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 13px; }
+    .wa-banner {
+      background: linear-gradient(135deg, #0d2b1d, #133b27); border: 1.5px solid #25D366; border-radius: 14px;
+      padding: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .wa-banner h4 { color: #25D366; font-size: 13px; margin-bottom: 2px; }
+    .wa-banner p { font-size: 11.5px; color: #e2f8ec; line-height: 1.35; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #13151d; border-top: 1px solid #262936;
+      display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
+    }
+    nav button { background: none; border: none; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    nav button.active { color: var(--pink); }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .modal-content { background: var(--card-bg); border: 1px solid var(--pink); border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; }
+    .list-item { background: #0d0f17; border: 1px solid #252836; padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag-host { background: var(--gold); color: #000; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; }
+    .tag-ban { background: var(--red); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="34" r="26" fill="#1d1326" stroke="#ff2a85" stroke-width="2.5"/>
+        <path d="M22 30 C18 14, 24 6, 28 16 L30 28 Z" fill="#ffffff" stroke="#ff2a85" stroke-width="2"/>
+        <path d="M42 30 C46 14, 40 6, 36 16 L34 28 Z" fill="#ffffff" stroke="#ff2a85" stroke-width="2"/>
+        <ellipse cx="32" cy="38" rx="15" ry="13" fill="#ffffff"/>
+        <circle cx="26" cy="36" r="2.8" fill="#ff2a85"/>
+        <circle cx="38" cy="36" r="2.8" fill="#ff2a85"/>
+        <polygon points="32,40 29,43 35,43" fill="#ff2a85"/>
+        <path d="M27 46 Q32 50 37 46" stroke="#15171e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>RAI FF</h1>
+        <span>🛡️ Anti-Hack Protected • Live</span>
+      </div>
+    </div>
+    <button class="owner-badge-btn" onclick="ownerDirectLogin()">👑 Rai King (Owner)</button>
+  </header>
+
+  <div id="bannedScreen" class="container hidden">
+    <div class="card" style="margin-top:40px; border-color:var(--red); text-align:center;">
+      <h2 style="color:var(--red); font-size:24px; margin-bottom:8px;">🚫 ACCOUNT BANNED</h2>
+      <p style="font-size:14px; color:#fff; margin-bottom:10px;">आपके अकाउंट में <b>Panel / Hack / Suspicious Activity</b> पकड़ी गई है।</p>
+      <p style="font-size:12px; color:var(--text-muted);">RAI FF के नियमों के अनुसार आपकी ID और वॉलेट स्थायी रूप से लॉक कर दिया गया है।</p>
+    </div>
+  </div>
+
+  <div id="loginScreen" class="container">
+    <div class="card" style="margin-top: 20px; text-align: center;">
+      <h2 style="color: var(--pink); margin-bottom: 4px;">RAI FF प्लेयर लॉगिन</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">सभी प्लेयर्स और होस्ट के लिए विवरण व पासवर्ड अनिवार्य है</p>
+      <input type="text" id="loginName" placeholder="पूरा नाम (Free Fire ID Name)" />
+      <input type="tel" id="loginPhone" maxlength="10" placeholder="10-अंकों का मोबाइल नंबर" />
+      <input type="email" id="loginEmail" placeholder="आपकी Email ID" />
+      <input type="password" id="loginPass" placeholder="अपना Password बनाएं / डालें" />
+      <button class="btn btn-pink" onclick="handleUserLogin()">🔐 लॉगिन / रजिस्टर करें</button>
+    </div>
+  </div>
+    <div id="appScreen" class="container hidden">
+
+    <div class="wallet-grid">
+      <div class="wallet-box">
+        <small>Deposit Coins (मैच के लिए)</small>
+        <strong style="color:var(--cyan);">₹<span id="uiDepBalance">0</span></strong>
+        <button class="btn btn-cyan btn-sm" onclick="openModal('depositModal')">+ Add Coins</button>
+      </div>
+      <div class="wallet-box">
+        <small>Winning Cash (निकालने के लिए)</small>
+        <strong style="color:var(--green);">₹<span id="uiWinBalance">0</span></strong>
+        <button class="btn btn-green btn-sm" onclick="openModal('withdrawModal')">Withdraw</button>
+      </div>
+    </div>
+
+    <div class="wa-banner">
+      <div>
+        <h4>🎮 Custom Host बनकर कमाएं (₹10/मैच)</h4>
+        <p>जिसको भी इस ऐप का Host बनना है, वह WhatsApp में मालिक (Owner) से संपर्क करें।</p>
+      </div>
+      <a id="waHostBtn" class="btn btn-green btn-sm" target="_blank" href="#">WhatsApp</a>
+    </div>
+
+    <div id="matchesTab">
+      <div class="card-title">
+        <span>🔥 Live & Upcoming Matches</span>
+        <span style="font-size:12px; color:var(--gold);" id="userGreeting"></span>
+      </div>
+      <div id="matchesList"></div>
+    </div>
+
+    <div id="walletTab" class="hidden">
+      <div class="card">
+        <div class="card-title">💳 FamX UPI Deposit (QR & 1-Click Copy)</div>
+        <div style="text-align:center; background:#fff; padding:10px; border-radius:12px; width:170px; margin:0 auto 10px;">
+          <img class="famx-qr-img" src="" alt="FamX QR" style="width:150px; height:150px; display:block;" />
+        </div>
+        <div class="row-between" style="background:#0d0f17; padding:10px; border-radius:10px; margin-bottom:10px;">
+          <span style="font-weight:700; color:var(--cyan);">8319032665@fam</span>
+          <button class="btn btn-pink btn-sm" onclick="copyUPI()">Copy UPI</button>
+        </div>
+        <button class="btn btn-cyan" onclick="openModal('depositModal')">Deposit Request भेजें</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💸 Direct UPI Withdraw (बिना किसी लॉक के)</div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">कोई ₹50 लॉक या स्क्रीनशॉट नहीं—सीधे अपनी UPI ID डालकर पैसा निकालें।</p>
+        <button class="btn btn-green" onclick="openModal('withdrawModal')">Withdraw Request भेजें</button>
+      </div>
+    </div>
+
+    <div id="hostTab" class="hidden">
+      <div class="card">
+        <div class="card-title">🎮 Verified Host Room Panel (₹10/मैच)</div>
+        <select id="hostMatchSelect"></select>
+        <input type="text" id="hostRoomId" placeholder="Custom Room ID डालें" />
+        <input type="text" id="hostRoomPass" placeholder="Room Password डालें" />
+        <button class="btn btn-gold" onclick="publishRoomByHost()">📡 Room ID & Password Live करें</button>
+      </div>
+    </div>
+
+    <div id="adminTab" class="hidden">
+      <div class="card" style="border-color: var(--gold);">
+        <div class="card-title" style="color: var(--gold);">
+          <span>👑 Rai King Master Control</span>
+          <span>Owner Profit: ₹<span id="adminTotalProfit">0</span></span>
+        </div>
+
+        <h4 style="font-size:13px; margin:8px 0; color:var(--pink);">1. नया कस्टम मैच बनाएं</h4>
+        <input type="text" id="mTitle" placeholder="मैच का नाम (जैसे: Full Map BR #1)" />
+        <select id="mMode">
+          <option value="Full Map BR">Full Map BR (48 Players)</option>
+          <option value="1v1">1v1 Custom</option>
+          <option value="1v2">1v2 Custom</option>
+          <option value="1v4">1v4 Custom</option>
+          <option value="2v2 Lone Wolf">2v2 Lone Wolf</option>
+        </select>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="number" id="mSlots" value="48" placeholder="Players (48)" />
+          <input type="number" id="mEntry" value="66" placeholder="Entry (₹66)" />
+          <input type="number" id="mPerKill" value="5" placeholder="Per Kill (₹5)" />
+          <input type="number" id="mHostFee" value="10" placeholder="Host Fee (₹10)" />
+        </div>
+        <input type="text" id="mTime" placeholder="समय (जैसे: आज रात 8:00 PM)" />
+        <button class="btn btn-pink" onclick="createMatch()">➕ मैच लाइव करें</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧮 मैच रिजल्ट, 2 Host (₹10×2) और Owner Profit</div>
+        <select id="settleMatchSelect" onchange="previewSettlement()"></select>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="text" id="host1Phone" placeholder="Host 1 मोबाइल नंबर" />
+          <input type="text" id="host2Phone" placeholder="Host 2 मोबाइल नंबर" />
+        </div>
+        <input type="number" id="totalKillsCount" value="47" oninput="previewSettlement()" placeholder="मैच में कुल Kills" />
+        <div id="settlementPreview" class="list-item" style="color:var(--green); font-size:12px;"></div>
+        <button class="btn btn-gold" onclick="settleMatchFunds()">✅ Host ₹10 + Owner Profit जोड़ें</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 प्लेयर्स लिस्ट (Make Host / Ban Hacker / +Win)</div>
+        <input type="text" id="userSearchInput" oninput="renderAdminUsers()" placeholder="नाम या मोबाइल नंबर से खोजें..." />
+        <div id="adminUsersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📥 Pending Deposits & Withdrawals</div>
+        <div id="adminDepositsList"></div>
+        <div id="adminWithdrawsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="hidden">
+    <button class="active" onclick="switchTab('matchesTab', this)">🔥 Matches</button>
+    <button onclick="switchTab('walletTab', this)">💳 Wallet / QR</button>
+    <button id="navHostBtn" class="hidden" onclick="switchTab('hostTab', this)">🎮 Host</button>
+    <button id="navAdminBtn" class="hidden" onclick="switchTab('adminTab', this)">👑 Owner</button>
+    <button onclick="logoutUser()">🚪 Logout</button>
+  </nav>
+
+  <div id="depositModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="card-title"><span>💰 Add Deposit Coins</span><button class="btn btn-dark btn-sm" onclick="closeModal('depositModal')">✕</button></div>
+      <div style="text-align:center; background:#fff; padding:8px; border-radius:10px; width:155px; margin:0 auto 10px;">
+        <img class="famx-qr-img" src="" alt="FamX QR" style="width:140px; height:140px;" />
+      </div>
+      <div class="row-between" style="background:#0d0f17; padding:8px 10px; border-radius:8px; margin-bottom:10px;">
+        <span style="color:var(--cyan); font-weight:700;">8319032665@fam</span>
+        <button class="btn btn-pink btn-sm" onclick="copyUPI()">Copy</button>
+      </div>
+      <input type="number" id="depAmount" placeholder="कितने रुपये भेजे? (जैसे 66 या 100)" />
+      <input type="text" id="depUtr" placeholder="12-अंकों का UTR / Reference नंबर" />
+      <button class="btn btn-cyan" onclick="submitDeposit()">Deposit Request भेजें</button>
+    </div>
+  </div>
+
+  <div id="withdrawModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="card-title"><span>💸 Withdraw Winning Cash</span><button class="btn btn-dark btn-sm" onclick="closeModal('withdrawModal')">✕</button></div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">कोई ₹50 लॉक या स्क्रीनशॉट नहीं—सीधे अपनी UPI ID डालें:</p>
+      <input type="number" id="withAmount" placeholder="निकालने की राशि (₹)" />
+      <input type="text" id="withUpi" placeholder="आपकी UPI ID (जैसे name@fam)" />
+      <button class="btn btn-green" onclick="submitWithdraw()">Withdraw Request भेजें</button>
+    </div>
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getDatabase, ref, set, get, update, onValue } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      databaseURL: "https://firebasedatabase.app"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const upiUri = encodeURIComponent("upi://pay?pa=8319032665@fam&pn=RAI FF&cu=INR");
+    const qrImgUrl = "https://qrserver.com" + upiUri;
+    document.querySelectorAll(".famx-qr-img").forEach(el => el.src = qrImgUrl);
+
+    const waMsg = encodeURIComponent("Hello Rai King (Owner), मुझे RAI FF गेम ऐप का Host बनना है।");
+    document.getElementById("waHostBtn").href = "https://wa.me" + waMsg;
+
+    let currentUser = JSON.parse(localStorage.getItem("raiff_user") || "null");
+    let isOwnerMode = localStorage.getItem("raiff_owner") === "true";
+    let allUsers = {};
+    let allMatches = {};
+
+    function showBannedScreen() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("bannedScreen").classList.remove("hidden");
+    }
+
+    function triggerAutoBan(reason) {
+      if (isOwnerMode) return;
+      if (currentUser && currentUser.phone) {
+        update(ref(db, "users/" + currentUser.phone), {
+          isBanned: true, banReason: reason, depBalance: 0, winBalance: 0
+        });
+      }
+      localStorage.setItem("raiff_device_banned", "true");
+      showBannedScreen();
+    }
+
+    document.addEventListener("contextmenu", e => { if (!isOwnerMode) e.preventDefault(); });
+    document.addEventListener("keydown", e => {
+      if (!isOwnerMode && (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key)))) {
+        e.preventDefault();
+        triggerAutoBan("Panel / Inspect Key Blocked");
+      }
+    });
+
+    setInterval(() => {
+      if (isOwnerMode) return;
+      if (localStorage.getItem("raiff_device_banned") === "true") showBannedScreen();
+      if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) {
+        triggerAutoBan("Panel / DevTools Tampering Detected");
+      }
+    }, 2500);
+
+    window.ownerDirectLogin = () => {
+      isOwnerMode = true;
+      localStorage.setItem("raiff_owner", "true");
+      currentUser = { name: "Rai King", phone: "8319032665", email: "owner@raiff.app", depBalance: 0, winBalance: 0, isHost: true, isOwner: true };
+      localStorage.setItem("raiff_user", JSON.stringify(currentUser));
+      initApp();
+      window.switchTab("adminTab");
+    };
+
+    window.handleUserLogin = async () => {
+      if (localStorage.getItem("raiff_device_banned") === "true") return showBannedScreen();
+      const name = document.getElementById("loginName").value.trim();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value.trim();
+
+      if (!name || phone.length !== 10 || !email || password.length < 4) {
+        return alert("कृपया पूरा नाम, 10-अंकों का मोबाइल नंबर, Email ID और कम से कम 4 अक्षर का Password डालें!");
+      }
+
+      const userRef = ref(db, "users/" + phone);
+      const snap = await get(userRef);
+      if (snap.exists()) {
+        const data = snap.val();
+        if (data.isBanned) { localStorage.setItem("raiff_device_banned", "true"); return showBannedScreen(); }
+        if (data.password && data.password !== password) return alert("❌ गलत Password!");
+        currentUser = data;
+        await update(userRef, { name, email, password });
+      } else {
+        currentUser = { name, phone, email, password, depBalance: 0, winBalance: 0, isHost: false, isBanned: false };
+        await set(userRef, currentUser);
+      }
+      localStorage.setItem("raiff_user", JSON.stringify(currentUser));
+      initApp();
+    };
+
+    function initApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("userGreeting").innerText = "👤 " + currentUser.name;
+
+      if (isOwnerMode) {
+        document.getElementById("navAdminBtn").classList.remove("hidden");
+        document.getElementById("navHostBtn").classList.remove("hidden");
+      } else {
+        onValue(ref(db, "users/" + currentUser.phone), snap => {
+          if (snap.exists()) {
+            const u = snap.val();
+            if (u.isBanned) { localStorage.setItem("raiff_device_banned", "true"); return showBannedScreen(); }
+            currentUser = u;
+            localStorage.setItem("raiff_user", JSON.stringify(currentUser));
+            document.getElementById("uiDepBalance").innerText = currentUser.depBalance || 0;
+            document.getElementById("uiWinBalance").innerText = currentUser.winBalance || 0;
+            document.getElementById("navHostBtn").classList.toggle("hidden", !currentUser.isHost);
+          }
+        });
+      }
+
+      onValue(ref(db, "matches"), snap => {
+        allMatches = snap.val() || {};
+        renderMatches();
+        populateMatchDropdowns();
+      });
+
+      onValue(ref(db, "users"), snap => {
+        allUsers = snap.val() || {};
+        window.renderAdminUsers();
+      });
+
+      onValue(ref(db, "adminStats/profit"), snap => {
+        document.getElementById("adminTotalProfit").innerText = snap.val() || 0;
+      });
+
+      onValue(ref(db, "deposits"), snap => renderAdminDeposits(snap.val() || {}));
+      onValue(ref(db, "withdrawals"), snap => renderAdminWithdraws(snap.val() || {}));
+    }
+
+    function renderMatches() {
+      const container = document.getElementById("matchesList");
+      container.innerHTML = "";
+      const keys = Object.keys(allMatches).reverse();
+      if (keys.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">अभी कोई नया मैच लाइव नहीं है। जल्द ही कस्टम मैच आएगा!</div>`;
+        return;
+      }
+      keys.forEach(id => {
+        const m = allMatches[id];
+        const joined = m.players || {};
+        const joinedCount = Object.keys(joined).length;
+        const isJoined = !!joined[currentUser.phone];
+
+        container.innerHTML += `
+          <div class="card">
+            <div class="row-between">
+              <strong style="font-size:16px;">${m.title}</strong>
+              <span class="match-badge">${m.mode}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">⏰ ${m.time} • सीटें: ${joinedCount}/${m.slots}</div>
+            <div class="match-stats">
+              <div><small>Entry Fee</small><b>₹${m.entry}</b></div>
+              <div><small>Per Kill</small><b style="color:var(--green);">₹${m.perKill}</b></div>
+              <div><small>Prize Pool</small><b style="color:var(--gold);">₹${m.slots * m.entry}</b></div>
+            </div>
+            ${isJoined || isOwnerMode ? `
+              <div class="room-box">
+                <div style="color:var(--green); font-weight:700; margin-bottom:4px;">✅ Room Details</div>
+                <div><b>Room ID:</b> ${m.roomId || "मैच से 5 मिनट पहले दिखेगा"}</div>
+                <div><b>Password:</b> ${m.roomPass || "मैच से 5 मिनट पहले दिखेगा"}</div>
+              </div>
+            ` : `
+              <button class="btn btn-pink" onclick="joinMatch('${id}')">Join Match (₹${m.entry})</button>
+            `}
+          </div>
+        `;
+      });
+    }
+
+    window.joinMatch = async (matchId) => {
+      const m = allMatches[matchId];
+      if (!m) return;
+      if (Object.keys(m.players || {}).length >= m.slots) return alert("सीटें फुल हो चुकी हैं!");
+      if ((currentUser.depBalance || 0) < m.entry) {
+        alert("आपके Deposit Coins कम हैं! पहले + Add Coins करें।");
+        return window.openModal('depositModal');
+      }
+      await update(ref(db, "users/" + currentUser.phone), { depBalance: (currentUser.depBalance || 0) - m.entry });
+      await set(ref(db, `matches/${matchId}/players/${currentUser.phone}`), { name: currentUser.name, phone: currentUser.phone });
+      alert("🎉 मैच सफलतापूर्वक Join हो गया!");
+    };
+
+    function populateMatchDropdowns() {
+      const hostSel = document.getElementById("hostMatchSelect");
+      const settleSel = document.getElementById("settleMatchSelect");
+      hostSel.innerHTML = "";
+      settleSel.innerHTML = "";
+      Object.keys(allMatches).reverse().forEach(id => {
+        const m = allMatches[id];
+        const opt = `<option value="${id}">${m.title} (${m.mode})</option>`;
+        hostSel.innerHTML += opt;
+        settleSel.innerHTML += opt;
+      });
+      window.previewSettlement();
+    }
+
+    window.publishRoomByHost = async () => {
+      const mId = document.getElementById("hostMatchSelect").value;
+      const roomId = document.getElementById("hostRoomId").value.trim();
+      const roomPass = document.getElementById("hostRoomPass").value.trim();
+      if (!mId || !roomId || !roomPass) return alert("कृपया मैच, Room ID और Password भरें!");
+      await update(ref(db, "matches/" + mId), { roomId, roomPass });
+      alert("✅ Room ID और Password लाइव हो गया!");
+    };
+
+    window.createMatch = async () => {
+      const title = document.getElementById("mTitle").value.trim();
+      const mode = document.getElementById("mMode").value;
+      const slots = Number(document.getElementById("mSlots").value) || 48;
+      const entry = Number(document.getElementById("mEntry").value) || 66;
+            const perKill = Number(document.getElementById("mPerKill").value) || 5;
+      const hostFee = Number(document.getElementById("mHostFee").value) || 10;
+      const time = document.getElementById("mTime").value.trim() || "जल्द शुरू होगा";
+      if (!title) return alert("मैच का नाम डालें!");
+      await set(ref(db, "matches/match_" + Date.now()), { title, mode, slots, entry, perKill, hostFee, time, roomId: "", roomPass: "" });
+      alert("✅ नया मैच पब्लिश हो गया!");
+    };
+
+    window.previewSettlement = () => {
+      const mId = document.getElementById("settleMatchSelect").value;
+      const m = allMatches[mId];
+      if (!m) return;
+      const joinedCount = Object.keys(m.players || {}).length || m.slots;
+      const totalCollection = joinedCount * m.entry;
+      const kills = Number(document.getElementById("totalKillsCount").value) || 0;
+      const killPayout = kills * m.perKill;
+      const twoHostsCut = (m.hostFee || 10) * 2;
+      const profit = totalCollection - killPayout - twoHostsCut;
+
+      document.getElementById("settlementPreview").innerHTML = `कुल कलेक्शन (${joinedCount} × ₹${m.entry}): <b>₹${totalCollection}</b><br/>किल प्राइज़ (${kills} × ₹${m.perKill}): <b>-₹${killPayout}</b><br/>2 Host फीस (₹${m.hostFee || 10} × 2): <b>-₹${twoHostsCut}</b><br/><span style="color:var(--gold); font-size:14px;">Owner शुद्ध प्रॉफिट: <b>₹${profit}</b></span>`;
+    };
+
+    window.settleMatchFunds = async () => {
+      const mId = document.getElementById("settleMatchSelect").value;
+      const m = allMatches[mId];
+      if (!m) return;
+      const h1 = document.getElementById("host1Phone").value.trim();
+      const h2 = document.getElementById("host2Phone").value.trim();
+      const hostFee = m.hostFee || 10;
+
+      if (h1 && allUsers[h1]) await update(ref(db, "users/" + h1), { winBalance: (allUsers[h1].winBalance || 0) + hostFee });
+      if (h2 && allUsers[h2]) await update(ref(db, "users/" + h2), { winBalance: (allUsers[h2].winBalance || 0) + hostFee });
+
+      const joinedCount = Object.keys(m.players || {}).length || m.slots;
+      const kills = Number(document.getElementById("totalKillsCount").value) || 0;
+      const profit = (joinedCount * m.entry) - (kills * m.perKill) - (hostFee * 2);
+
+      const pSnap = await get(ref(db, "adminStats/profit"));
+      await set(ref(db, "adminStats/profit"), (pSnap.val() || 0) + profit);
+      alert("✅ दोनों Host को ₹" + hostFee + " और Owner को ₹" + profit + " क्रेडिट हो गया!");
+    };
+
+    window.renderAdminUsers = () => {
+      const q = (document.getElementById("userSearchInput")?.value || "").toLowerCase();
+      const list = document.getElementById("adminUsersList");
+      if (!list) return;
+      list.innerHTML = "";
+      Object.values(allUsers).forEach(u => {
+        if (q && !u.name.toLowerCase().includes(q) && !u.phone.includes(q)) return;
+        list.innerHTML += `<div class="list-item"><div class="row-between"><div><b>${u.name}</b> ${u.isHost ? '<span class="tag-host">HOST</span>' : ''} ${u.isBanned ? '<span class="tag-ban">BANNED</span>' : ''}<br/><small style="color:var(--text-muted);">${u.phone} | Pass: ${u.password || '-'} | Win: ₹${u.winBalance || 0}</small></div><div style="display:flex; gap:5px; flex-wrap:wrap;"><button class="btn btn-gold btn-sm" onclick="toggleHost('${u.phone}', ${!u.isHost})">${u.isHost ? 'Remove Host' : 'Make Host'}</button><button class="btn btn-green btn-sm" onclick="creditWin('${u.phone}')">+Win ₹</button><button class="btn btn-red btn-sm" onclick="banUser('${u.phone}', ${!u.isBanned})">${u.isBanned ? 'Unban' : '🚫 Ban Hack'}</button></div></div></div>`;
+      });
+    };
+
+    window.toggleHost = async (phone, status) => {
+      await update(ref(db, "users/" + phone), { isHost: status });
+      alert(status ? "✅ यूज़र को Host बना दिया गया!" : "Host पद हटा दिया गया।");
+    };
+
+    window.banUser = async (phone, status) => {
+      await update(ref(db, "users/" + phone), {
+        isBanned: status,
+        depBalance: status ? 0 : (allUsers[phone]?.depBalance || 0),
+        winBalance: status ? 0 : (allUsers[phone]?.winBalance || 0)
+      });
+      alert(status ? "🚫 हैकर को परमानेंट बैन कर दिया गया और वॉलेट ज़ब्त हो गया!" : "✅ यूज़र को Unban कर दिया गया।");
+    };
+
+    window.creditWin = async (phone) => {
+      const amt = Number(prompt("इस प्लेयर के Winning वॉलेट में कितने रुपये डालें?"));
+      if (amt > 0 && allUsers[phone]) {
+        await update(ref(db, "users/" + phone), { winBalance: (allUsers[phone].winBalance || 0) + amt });
+        alert("✅ ₹" + amt + " प्लेयर के Winning Cash में जुड़ गए!");
+      }
+    };
+
+    window.submitDeposit = async () => {
+      const amount = Number(document.getElementById("depAmount").value);
+      const utr = document.getElementById("depUtr").value.trim();
+      if (!amount || utr.length < 6) return alert("सही राशि और UTR नंबर डालें!");
+      const id = "dep_" + Date.now();
+      await set(ref(db, "deposits/" + id), { id, phone: currentUser.phone, name: currentUser.name, amount, utr, status: "pending" });
+      window.closeModal("depositModal");
+      alert("✅ Deposit रिक्वेस्ट भेज दी गई है!");
+    };
+
+    function renderAdminDeposits(deps) {
+      const el = document.getElementById("adminDepositsList");
+      if (!el) return;
+      el.innerHTML = "";
+      Object.values(deps).reverse().forEach(d => {
+        if (d.status !== "pending") return;
+        el.innerHTML += `<div class="list-item row-between"><div><b>${d.name}</b> (${d.phone})<br/>Deposit: <b style="color:var(--cyan);">₹${d.amount}</b> | UTR: ${d.utr}</div><button class="btn btn-cyan btn-sm" onclick="approveDeposit('${d.id}', '${d.phone}', ${d.amount})">Approve</button></div>`;
+      });
+    }
+
+    window.approveDeposit = async (id, phone, amount) => {
+      const cur = allUsers[phone]?.depBalance || 0;
+      await update(ref(db, "users/" + phone), { depBalance: cur + amount });
+      await update(ref(db, "deposits/" + id), { status: "approved" });
+      alert("✅ Deposit अप्रूव हो गया!");
+    };
+
+    window.submitWithdraw = async () => {
+      const amount = Number(document.getElementById("withAmount").value);
+      const upi = document.getElementById("withUpi").value.trim();
+      if (!amount || amount <= 0 || !upi.includes("@")) return alert("सही राशि और UPI ID डालें!");
+      if ((currentUser.winBalance || 0) < amount) return alert("आपके Winning Cash में पर्याप्त बैलेंस नहीं है!");
+      await update(ref(db, "users/" + currentUser.phone), { winBalance: (currentUser.winBalance || 0) - amount });
+      const id = "with_" + Date.now();
+      await set(ref(db, "withdrawals/" + id), { id, phone: currentUser.phone, name: currentUser.name, amount, upi, status: "pending" });
+      window.closeModal("withdrawModal");
+      alert("✅ Withdraw रिक्वेस्ट भेज दी गई है!");
+    };
+
+    function renderAdminWithdraws(withs) {
+      const el = document.getElementById("adminWithdrawsList");
+      if (!el) return;
+      el.innerHTML = "";
+      Object.values(withs).reverse().forEach(w => {
+        if (w.status !== "pending") return;
+        el.innerHTML += `<div class="list-item row-between"><div><b>${w.name}</b> (${w.phone})<br/>Withdraw: <b style="color:var(--green);">₹${w.amount}</b> → <b>${w.upi}</b></div><button class="btn btn-green btn-sm" onclick="markPaidWithdraw('${w.id}')">Mark Paid</button></div>`;
+      });
+    }
+
+    window.markPaidWithdraw = async (id) => {
+      await update(ref(db, "withdrawals/" + id), { status: "paid" });
+      alert("✅ Withdraw Paid मार्क कर दिया गया!");
+    };
+
+    window.switchTab = (tabId, btnEl) => {
+      ["matchesTab", "walletTab", "hostTab", "adminTab"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      if (btnEl) {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+    };
+    window.openModal = id => document.getElementById(id).classList.remove("hidden");
+    window.closeModal = id => document.getElementById(id).classList.add("hidden");
+    window.copyUPI = () => { navigator.clipboard.writeText("8319032665@fam"); alert("✅ UPI ID कॉपी हो गई: 8319032665@fam"); };
+    window.logoutUser = () => { localStorage.removeItem("raiff_user"); localStorage.removeItem("raiff_owner"); location.reload(); };
+
+    if (localStorage.getItem("raiff_device_banned") === "true" && !isOwnerMode) {
+      showBannedScreen();
+    } else if (isOwnerMode) {
+      window.ownerDirectLogin();
+    } else if (currentUser && currentUser.phone) {
+      initApp();
+    }
+  </script>
+</body>
+</html>

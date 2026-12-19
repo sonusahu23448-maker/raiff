@@ -654,5 +654,102 @@
   if (currentUser) initApp();
 </script>
 </body>
-</html>
+</html>      alert(status ? "✅ यूज़र को Host बना दिया गया!" : "Host पद हटा दिया गया।");
+    };
+
+    window.banUser = async (phone, status) => {
+      await update(ref(db, "users/" + phone), {
+        isBanned: status,
+        depBalance: status ? 0 : (allUsers[phone]?.depBalance || 0),
+        winBalance: status ? 0 : (allUsers[phone]?.winBalance || 0)
+      });
+      alert(status ? "🚫 हैकर को परमानेंट बैन कर दिया गया और वॉलेट ज़ब्त हो गया!" : "✅ यूज़र को Unban कर दिया गया।");
+    };
+
+    window.creditWin = async (phone) => {
+      const amt = Number(prompt("इस प्लेयर के Winning वॉलेट में कितने रुपये डालें?"));
+      if (amt > 0 && allUsers[phone]) {
+        await update(ref(db, "users/" + phone), { winBalance: (allUsers[phone].winBalance || 0) + amt });
+        alert("✅ ₹" + amt + " प्लेयर के Winning Cash में जुड़ गए!");
+      }
+    };
+
+    window.submitDeposit = async () => {
+      const amount = Number(document.getElementById("depAmount").value);
+      const utr = document.getElementById("depUtr").value.trim();
+      if (!amount || utr.length < 6) return alert("सही राशि और UTR नंबर डालें!");
+      const id = "dep_" + Date.now();
+      await set(ref(db, "deposits/" + id), { id, phone: currentUser.phone, name: currentUser.name, amount, utr, status: "pending" });
+      window.closeModal("depositModal");
+      alert("✅ Deposit रिक्वेस्ट भेज दी गई है!");
+    };
+
+    function renderAdminDeposits(deps) {
+      const el = document.getElementById("adminDepositsList");
+      if (!el) return;
+      el.innerHTML = "";
+      Object.values(deps).reverse().forEach(d => {
+        if (d.status !== "pending") return;
+        el.innerHTML += `<div class="list-item row-between"><div><b>${d.name}</b> (${d.phone})<br/>Deposit: <b style="color:var(--cyan);">₹${d.amount}</b> | UTR: ${d.utr}</div><button class="btn btn-cyan btn-sm" onclick="approveDeposit('${d.id}', '${d.phone}', ${d.amount})">Approve</button></div>`;
+      });
+    }
+
+    window.approveDeposit = async (id, phone, amount) => {
+      const cur = allUsers[phone]?.depBalance || 0;
+      await update(ref(db, "users/" + phone), { depBalance: cur + amount });
+      await update(ref(db, "deposits/" + id), { status: "approved" });
+      alert("✅ Deposit अप्रूव हो गया!");
+    };
+
+    window.submitWithdraw = async () => {
+      const amount = Number(document.getElementById("withAmount").value);
+      const upi = document.getElementById("withUpi").value.trim();
+      if (!amount || amount <= 0 || !upi.includes("@")) return alert("सही राशि और UPI ID डालें!");
+      if ((currentUser.winBalance || 0) < amount) return alert("आपके Winning Cash में पर्याप्त बैलेंस नहीं है!");
+      await update(ref(db, "users/" + currentUser.phone), { winBalance: (currentUser.winBalance || 0) - amount });
+      const id = "with_" + Date.now();
+      await set(ref(db, "withdrawals/" + id), { id, phone: currentUser.phone, name: currentUser.name, amount, upi, status: "pending" });
+      window.closeModal("withdrawModal");
+      alert("✅ Withdraw रिक्वेस्ट भेज दी गई है!");
+    };
+
+    function renderAdminWithdraws(withs) {
+      const el = document.getElementById("adminWithdrawsList");
+      if (!el) return;
+      el.innerHTML = "";
+      Object.values(withs).reverse().forEach(w => {
+        if (w.status !== "pending") return;
+        el.innerHTML += `<div class="list-item row-between"><div><b>${w.name}</b> (${w.phone})<br/>Withdraw: <b style="color:var(--green);">₹${w.amount}</b> → <b>${w.upi}</b></div><button class="btn btn-green btn-sm" onclick="markPaidWithdraw('${w.id}')">Mark Paid</button></div>`;
+      });
+    }
+
+    window.markPaidWithdraw = async (id) => {
+      await update(ref(db, "withdrawals/" + id), { status: "paid" });
+      alert("✅ Withdraw Paid मार्क कर दिया गया!");
+    };
+
+    window.switchTab = (tabId, btnEl) => {
+      ["matchesTab", "walletTab", "hostTab", "adminTab"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      if (btnEl) {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+    };
+    window.openModal = id => document.getElementById(id).classList.remove("hidden");
+    window.closeModal = id => document.getElementById(id).classList.add("hidden");
+    window.copyUPI = () => { navigator.clipboard.writeText("8319032665@fam"); alert("✅ UPI ID कॉपी हो गई: 8319032665@fam"); };
+    window.logoutUser = () => { localStorage.removeItem("raiff_user"); localStorage.removeItem("raiff_owner"); location.reload(); };
+
+    if (localStorage.getItem("raiff_device_banned") === "true" && !isOwnerMode) {
+      showBannedScreen();
+    } else if (isOwnerMode) {
+      window.ownerDirectLogin();
+    } else if (currentUser && currentUser.phone) {
+      initApp();
+    }
+  </script>
+</body>
+      </html>
+        
 

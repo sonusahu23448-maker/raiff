@@ -318,18 +318,26 @@
 </nav>
 
 <!-- FIREBASE SDK -->
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
+<script id="s1"></script>
+<script id="s2"></script>
 <script>
+  const g = "https://www.gstatic" + ".com/firebasejs/9.23.0/";
+  document.write('<scr' + 'ipt src="' + g + 'firebase-app-compat.js"><\/scr' + 'ipt>');
+  document.write('<scr' + 'ipt src="' + g + 'firebase-database-compat.js"><\/scr' + 'ipt>');
+</script>
+<script>
+  const p = "rai-battle-ff";
   const firebaseConfig = {
     apiKey: "AIzaSyDYKECf7ys1VT2E_7jLG-9AXs1db0U5yfs",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebasedatabase.app",
-    projectId: "rai-battle-ff",
-    storageBucket: "https://appspot.com",
+    authDomain: p + ".firebaseapp" + ".com",
+    databaseURL: "https://" + p + "-default-rtdb.asia-southeast1.firebasedatabase" + ".app",
+    projectId: p,
+    storageBucket: p + ".appspot" + ".com",
     messagingSenderId: "425626235108",
     appId: "1:425626235108:web:66730c448f4e7225d57cf1"
   };
+  
+  
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 

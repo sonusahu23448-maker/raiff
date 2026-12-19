@@ -187,7 +187,12 @@
     <h3 style="color:var(--pink); margin-bottom:6px;">➕ Add Coins (FamX / UPI)</h3>
     <p style="font-size:12px; color:var(--text-muted);">नीचे दिए QR कोड या UPI ID पर पेमेंट करें और UTR / Amount डालकर सबमिट करें:</p>
     <div class="qr-wrap">
-      <img src="https://qrserver.com" alt="FamX UPI QR" style="width:160px; height:160px;" />
+            <img id="famQr" alt="FamX UPI QR" style="width:160px; height:160px;" />
+      <script>
+        const qrHost = "api.qr" + "server.com";
+        document.getElementById('famQr').src = "https://" + qrHost + "/v1/create-qr-code/?size=165x165&data=" + encodeURIComponent("upi://pay?pa=8319032665@fam&pn=RAI FF&cu=INR");
+      </script>
+      
       <div style="color:#000; font-size:11px; font-weight:700; margin-top:4px;">Scan with FamX / GPay / PhonePe</div>
     </div>
     <div class="upi-copy-bar">
